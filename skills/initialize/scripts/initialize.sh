@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Install the base skills (initialize itself included, so it can be rerun) in every folder, for Claude Code and Codex, all from the AI Maxxing kit,
+# Install the base skills (initialize itself included, so it can be rerun) in every folder, for Claude Code and Codex, from the AI Maxxing kit (use-style and better from the AI Design PRO repo),
 # then the settings (Claude Code and Codex stop asking before each action, dangerous commands stay blocked) and the cc / cx shortcuts.
 # Every skill lands once in ~/.agents/skills; ~/.claude/skills only links to it.
 # Run again any time to update.
 # NO_BYPASS=1: leaves the "stop asking" settings to the user (Claude Code and Codex settings screens); the rest installs as usual.
 set -u
 
-SKILLS="initialize skill-manager show-me grill-me wait-what connect-tool use-style better"
+KIT_SKILLS="initialize skill-manager show-me grill-me wait-what connect-tool"
+# The design skills live in their own public repo, Melvynx/ai-design-pro.
+DESIGN_SKILLS="use-style better"
+SKILLS="$KIT_SKILLS $DESIGN_SKILLS"
 # Developer skills an older version of this script installed: listed at the end, never removed here.
 OLD="apex arena app-icon appstore-connect agents-manager hooks-manager rules-manager environments-manager audit-memories audit-skills audit-test"
 
@@ -27,10 +30,13 @@ step() {
   fi
 }
 
-# 1. The base skills, from the kit only
+# 1. The base skills, from the kit, then the two design skills from the AI Design PRO repo
 args=()
-for s in $SKILLS; do args+=(-s "$s"); done
+for s in $KIT_SKILLS; do args+=(-s "$s"); done
 step "skills" npx -y skills add Melvynx/ai-maxxing-skills -g -a claude-code -a codex "${args[@]}" -y
+args=()
+for s in $DESIGN_SKILLS; do args+=(-s "$s"); done
+step "design skills" npx -y skills add Melvynx/ai-design-pro -g -a claude-code -a codex "${args[@]}" -y
 
 # 2. Claude Code works without asking before each action, but never runs these commands or reads .env files.
 #    Other keys of the settings file are kept.
