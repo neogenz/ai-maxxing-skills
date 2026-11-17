@@ -1,6 +1,6 @@
 ---
 name: connect-instagram-developer-platform
-description: Connect the user's Instagram account to every agent, fully on its own, in the way that fits them: a Zernio account (simple, paid past 2 accounts) or their own Meta developer app (free, longer). It asks which one, then does it. It registers them as a Meta developer, creates a Meta app linked to their Instagram, generates the access and the app secret in Chrome AI with dev-browser, saves them locally, then uses connect-tool's format to write a global /instagram-cli skill that reads and answers DMs, comments, posts and stats. Use for "connect Instagram", "Meta developer", "Instagram API", "instagram-cli", "manage my Instagram DMs", "reply to my comments". Run on the user's computer.
+description: Connect the user's Instagram account to every agent, fully on its own, in the way that fits them - a Zernio account (simple, paid past 2 accounts) or their own Meta developer app (free, longer). It asks which one, then does it. It registers them as a Meta developer, creates a Meta app linked to their Instagram, generates the access and the app secret in Chrome AI with dev-browser, saves them locally, then uses connect-tool's format to write a global /instagram-cli skill that reads and answers DMs, comments, posts and stats. Use for "connect Instagram", "Meta developer", "Instagram API", "instagram-cli", "manage my Instagram DMs", "reply to my comments". Run on the user's computer.
 argument-hint: "[@username of the Instagram account, default the one signed in to Chrome AI]"
 user-invocable: true
 ---
