@@ -1,6 +1,6 @@
 # Admin, API and CLI: full control by AI
 
-Every app ships with three layers on top of the product, built the same way as Lumail (admin pages, `/api/admin/*`, `luma_` admin keys, the `lumail` CLI and its skill):
+Every app ships with three layers on top of the product:
 
 1. An admin area at `/admin` for the owner.
 2. A versioned API at `https://<domain>/api/v1`, reached with an API key.
