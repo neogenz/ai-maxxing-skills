@@ -63,7 +63,7 @@ Codex runs a project's hooks only once the user trusts them: tell them to open C
 <brain>/
 ├── AGENTS.md          The single guide for every agent
 ├── .gitignore
-├── projects/          One folder per project, each with its About.md
+├── projects/          One folder per project, each with its About.md (and Choices.md)
 ├── notes/
 │   ├── journal/       Daily notes, one file per day (YYYY-MM-DD.md)
 │   ├── ideas/         Ideas not yet started

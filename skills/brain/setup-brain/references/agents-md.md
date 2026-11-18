@@ -36,7 +36,8 @@ Hubs (sub-projects go inside, not next to them):
 
 Each project has:
 
-- `About.md` (required): status + what it is and what it does not cover, key ids/links, current state. Read it first, update it when something important changes.
+- `About.md` (required): status + what it is and what it does not cover, key ids/links/paths, current state. Only the essentials, kept short (aim under 80 lines) so an agent reads it in seconds: no decisions, no history. Read it first, update it when something important changes.
+- `Choices.md` (optional): the choices made and the options rejected, each with its reason, one line each. Read it before proposing a change to the project; created with its first choice.
 - `Roadmap.md` (optional): plain checkbox todo list, only if the project has real open tasks.
 - `files/` for text notes, `assets/` for inputs, `output/` for deliverables, each created with its first file only.
 
@@ -47,7 +48,7 @@ Status lifecycle: `active` while working, `paused` when parked, `done` when ship
 - A todo for a project goes in its `Roadmap.md`. An idea not yet started goes in `notes/ideas/`, a loose todo in `notes/todos/`.
 - A process to repeat later becomes a skill (with `skill-manager`), never a saved prompt: no `prompts/` folder.
 - One fact, one place. Update `About.md` or an existing file before creating a new one.
-- Every decision is written with its reason in the project's `About.md` (`## Decisions`), and so is every option that was rejected, so no agent redoes it. Read those lines before proposing a change.
+- Every decision is written with its reason in the project's `Choices.md`, and so is every option that was rejected, so no agent redoes it. Read it before proposing a change. Never in `About.md`: a long history or a finished launch moves to `files/` and leaves one line of result.
 - No per-step reports, status dumps or `final-v2.md` files. When a task is finished, fold the useful result into `About.md` and delete the rest.
 - Scratch, screenshots and logs go in `.tmp/` or the project `output/`, never at the root.
 - File names: `Title Case.md` or lowercase-with-dashes, `.md` for text.

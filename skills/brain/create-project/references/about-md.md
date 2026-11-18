@@ -16,9 +16,6 @@ updated: <today, YYYY-MM-DD>
 ## Current state
 - What is done, what is next (short)
 
-## Decisions
-- <YYYY-MM-DD> <what was decided>, because <why>
-- <YYYY-MM-DD> Not <option>, because <why>
 ```
 
-Leave `## Decisions` out until there is a first decision with its reason; `/done` adds it.
+Keep it short (aim under 80 lines): only what an agent needs to start. Choices and their reasons go in `Choices.md` ([choices-md.md](choices-md.md)), a long history in `files/`.
