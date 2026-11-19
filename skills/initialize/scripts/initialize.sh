@@ -6,7 +6,7 @@
 # NO_BYPASS=1: leaves the "stop asking" settings to the user (Claude Code and Codex settings screens); the rest installs as usual.
 set -u
 
-KIT_SKILLS="initialize skill-manager show-me grill-me wait-what connect-tool"
+KIT_SKILLS="initialize skill-manager show-me grill-me wait-what connect-tool verify"
 # The design skills live in their own public repo, Melvynx/ai-design-pro.
 DESIGN_SKILLS="use-style better"
 SKILLS="$KIT_SKILLS $DESIGN_SKILLS"
