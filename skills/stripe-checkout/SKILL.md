@@ -9,7 +9,7 @@ If you got this skill from a link instead of a local folder, install nothing els
 
 Build it in test mode:
 
-1. Ask the user for the test keys (Stripe Dashboard, sandbox, Developers > API keys): `pk_test_...` and `sk_test_...`. Store the secret only server-side (Convex env, Cloudflare secret, `.env.local`), never in a `VITE_`/`NEXT_PUBLIC_` variable, never in git.
+1. The test keys are in the Stripe Dashboard, sandbox, Developers > API keys. The publishable key (`pk_test_...`) is public: the user may paste it in the chat. The secret key (`sk_test_...`) never goes in the chat: give the user one command to run in their Terminal app from the project folder, which asks for the key hidden and saves it server-side, for example `read -rs 'K?Clé secrète Stripe : ' && npx convex env set STRIPE_SECRET_KEY "$K"; unset K` (zsh, the macOS default; `read -rsp` in bash, `Read-Host -MaskInput` in PowerShell; `wrangler secret put` already asks hidden). Check it is set without printing it (`npx convex env get STRIPE_SECRET_KEY | cut -c1-8`). Store the secret only server-side (Convex env, Cloudflare secret, `.env.local`), never in a `VITE_`/`NEXT_PUBLIC_` variable, never in git.
 2. Create the product and price (or one per product) with the Stripe API or CLI; keep the price IDs in config, never trust a price sent by the browser.
 3. A server endpoint creates a Checkout Session (`mode: "payment"` or `"subscription"`) with `client_reference_id` / `metadata` = the user id and product id, `customer_email` when known, `success_url` with `{CHECKOUT_SESSION_ID}`, `cancel_url`.
 4. A webhook endpoint handles `checkout.session.completed`, plus `charge.refunded` / `customer.subscription.deleted` when relevant. It reads the raw body and verifies the signature with the webhook secret (`whsec_...`), stores the event or session id to ignore duplicates, grants access from the verified session (never from the success page or a URL parameter), and upserts the buyer in the email tool (subscribed, product tag).
@@ -20,7 +20,7 @@ Test end to end: logged out, with a new email, pay with `4242 4242 4242 4242`, a
 
 Go live only when the user says the test flow works:
 
-1. The user gives the live keys (`pk_live_...`, `sk_live_...`). Set them in the production env only.
+1. The user gives the live keys (`pk_live_...` in the chat, `sk_live_...` with the same hidden Terminal command, aimed at the production deployment, e.g. `npx convex env set --prod`). Set them in the production env only.
 2. Create the live products and prices, and the live webhook endpoint on the production URL with the same events; store its `whsec_` secret in production.
 3. Run the `audit-safety` skill on the checkout and webhook.
 4. Deploy, then ask the user for one real purchase (or a 100 % coupon) and verify the same checks. Refund it if it was a test.
