@@ -52,6 +52,7 @@ Status lifecycle: `active` while working, `paused` when parked, `done` when ship
 - No per-step reports, status dumps or `final-v2.md` files. When a task is finished, fold the useful result into `About.md` and delete the rest.
 - Scratch, screenshots and logs go in `.tmp/` or the project `output/`, never at the root.
 - File names: `Title Case.md` or lowercase-with-dashes, `.md` for text.
+- Several agents can edit the same file at once. Change it with an exact replacement on its current text (the Edit tool), or prepare the whole new text and check it before writing it in one go: opening a file for writing empties it, so a check that fails after that leaves an empty file.
 - Delete by moving to the trash, never permanently. Archive instead of deleting anything with value.
 - When you notice duplicates or a project living outside its hub, move it and fix the paths that pointed to it.
 

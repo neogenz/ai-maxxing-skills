@@ -50,6 +50,9 @@ function codexTranscripts(brain, sinceMs) {
       const head = readStart(file, 16_384);
       const cwd = jsonString(head, "cwd");
       if (!cwd || !isInside(cwd, brain)) continue;
+      // Codex subagents (the approval reviewer, spawned agents) replay or serve a parent
+      // conversation that is saved on its own: saving them too wrote copies of it.
+      if (head.includes('"source":{"subagent"')) continue;
       const id = jsonString(head, "id") || name.match(/([0-9a-f-]{36})\.jsonl$/)?.[1] || name;
       found.push({ id, tool: "codex", transcript: file, cwd, lastActive: mtime });
     }

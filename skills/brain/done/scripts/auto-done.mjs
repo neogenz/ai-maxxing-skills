@@ -149,6 +149,10 @@ function sweep(brain, dir, state, currentId) {
       delete state.sessions[id];
       continue;
     }
+    // A conversation with nothing left to save is read again only once its transcript grows:
+    // re-reading all of them (1.5 GB) made a quiet sweep take ~8 s, near the hooks' 10 s timeout.
+    const size = fs.statSync(s.transcript).size;
+    if (s.readSize === size) continue;
     const lines = fs.readFileSync(s.transcript, "utf8").split("\n");
     const convo = readConversation(lines, s.doneUpto || 0, { id });
     if (convo.background) {
@@ -157,10 +161,10 @@ function sweep(brain, dir, state, currentId) {
     }
 
     if (convo.prompts < MIN_PROMPTS) {
-      if (now - s.lastStop >= GIVE_UP_HOURS * 3_600_000) {
-        if (convo.prompts === 0 && s.doneUpto >= lines.length) delete state.sessions[id];
-        else s.doneUpto = lines.length;
-      }
+      // Never forget a session whose transcript still exists: discover() would find it again
+      // and save it from line 0, every sweep, so the dream never got a quiet sweep.
+      if (now - s.lastStop >= GIVE_UP_HOURS * 3_600_000) s.doneUpto = lines.length;
+      if (convo.prompts === 0 || s.doneUpto === lines.length) s.readSize = size;
       continue;
     }
 
@@ -254,6 +258,14 @@ function startDream(brain, dir, state) {
   return pid;
 }
 
+function signedIn(bin, env) {
+  try {
+    return JSON.parse(execFileSync(bin, ["auth", "status"], { env, encoding: "utf8", timeout: 20_000 })).loggedIn === true;
+  } catch {
+    return false;
+  }
+}
+
 // The tool that wrote a transcript, from its path.
 function toolOf(transcript) {
   return /[\\/]\.codex[\\/]/.test(transcript || "") ? "codex" : "claude";
@@ -320,10 +332,14 @@ function run(jobPath) {
     agent === "codex"
       ? [...(web ? ["--search"] : []), "exec", "--ephemeral", "--skip-git-repo-check", "-s", "workspace-write", "-C", cwd, "-"]
       : ["-p", "--model", CLAUDE_MODEL[kind], "--no-session-persistence", "--permission-mode", "acceptEdits", "--allowedTools", CLAUDE_TOOLS + (web ? ",WebSearch,WebFetch" : "")];
+  const env = { ...process.env, AUTO_DONE: "1" };
+  // A hook from a Claude profile that is not signed in for the CLI (the desktop app signs in its
+  // own sessions only) failed with « Not logged in »: run on the default profile instead.
+  if (agent === "claude" && env.CLAUDE_CONFIG_DIR && !signedIn(bin, env)) delete env.CLAUDE_CONFIG_DIR;
   const child = spawn(bin, args, {
     cwd,
     stdio: [fs.openSync(path.join(dir, `${id}.prompt.txt`), "r"), log, log], // prompt on stdin: no quoting issues
-    env: { ...process.env, AUTO_DONE: "1" },
+    env,
     shell: bin.endsWith(".cmd"),
     detached: process.platform !== "win32", // its own process group: killed with everything it started
     windowsHide: true,
