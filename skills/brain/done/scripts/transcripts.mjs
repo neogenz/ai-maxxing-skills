@@ -96,10 +96,17 @@ export function readConversation(lines, from = 0, { id, since = 0 } = {}) {
 
 function readClaudeLine(o, id, convo, user, restart) {
   if (o.isSidechain || (id && o.sessionId && o.sessionId !== id)) return;
+  const textOf = (c) => (typeof c === "string" ? c : Array.isArray(c) ? c.filter((b) => b.type === "text").map((b) => b.text).join("\n") : "");
   const content = o.message?.content;
 
+  // A message typed while the agent is mid-turn is logged only as a `queued_command` attachment.
+  if (o.attachment?.type === "queued_command" && o.attachment.origin?.kind === "human") {
+    const text = clean(textOf(o.attachment.prompt));
+    if (text) user(text);
+  }
+
   if (o.type === "user") {
-    const raw = typeof content === "string" ? content : Array.isArray(content) ? content.filter((c) => c.type === "text").map((c) => c.text).join("\n") : "";
+    const raw = textOf(content);
     // a real /done line starts with the command tags; a summary may only quote them
     if (/^\s*<command-(name|message)>/.test(raw) && raw.includes("<command-name>/done</command-name>")) return restart();
     if (o.isMeta) return;
