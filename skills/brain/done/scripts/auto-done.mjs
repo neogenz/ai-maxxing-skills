@@ -47,6 +47,8 @@ const HISTORY = 20; // last results kept for `status`
 const now = Date.now();
 const SCRIPT = fileURLToPath(import.meta.url);
 // What the background agent may do. It reads and edits; the script commits.
+// The only built-in tools it loads, and no MCP server: approving tools does not unload the others.
+const CLAUDE_BUILTINS = "Read,Edit,Write,Glob,Grep,Skill,Bash";
 const CLAUDE_TOOLS = "Read,Edit,Write,Glob,Grep,Skill,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(ls:*),Bash(mkdir:*),Bash(date:*)";
 
 function main() {
@@ -331,7 +333,7 @@ function run(jobPath) {
   const args =
     agent === "codex"
       ? [...(web ? ["--search"] : []), "exec", "--ephemeral", "--skip-git-repo-check", "-s", "workspace-write", "-C", cwd, "-"]
-      : ["-p", "--model", CLAUDE_MODEL[kind], "--no-session-persistence", "--permission-mode", "acceptEdits", "--allowedTools", CLAUDE_TOOLS + (web ? ",WebSearch,WebFetch" : "")];
+      : ["-p", "--model", CLAUDE_MODEL[kind], "--no-session-persistence", "--output-format", "json", "--strict-mcp-config", "--tools", CLAUDE_BUILTINS + (web ? ",WebSearch,WebFetch" : ""), "--permission-mode", "acceptEdits", "--allowedTools", CLAUDE_TOOLS + (web ? ",WebSearch,WebFetch" : "")];
   const env = { ...process.env, AUTO_DONE: "1" };
   // A hook from a Claude profile that is not signed in for the CLI (the desktop app signs in its
   // own sessions only) failed with « Not logged in »: run on the default profile instead.
@@ -358,7 +360,15 @@ function run(jobPath) {
     if (done) return;
     done = true;
     clearTimeout(timer);
-    const out = fs.readFileSync(logPath, "utf8");
+    const raw = fs.readFileSync(logPath, "utf8");
+    // Claude prints one JSON result line (cost, turns, tokens by billing class); Codex and crashes print plain text.
+    let res = null;
+    try {
+      res = JSON.parse(raw.split("\n").reverse().find((l) => l.startsWith("{")) || "");
+    } catch {}
+    const out = typeof res?.result === "string" ? res.result : raw;
+    const u = res?.usage || {};
+    if (res) result.usage = { cost: res.total_cost_usd, turns: res.num_turns, ms: res.duration_ms, input: u.input_tokens, cacheWrite: u.cache_creation_input_tokens, cacheRead: u.cache_read_input_tokens, output: u.output_tokens };
     result.code = code;
     // a usage limit ends the run with an error, or with a short message and nothing else
     result.limited = /hit your .*limit|usage limit|rate limit|limit reached|quota exceeded/i.test(out.slice(-1500)) && (code !== 0 || out.length < 2000);
@@ -482,7 +492,8 @@ function status(brain, dir, state) {
   console.log("\nLast runs:");
   for (const h of (state.history || []).slice(-8).reverse()) {
     const what = h.ok ? (h.rejected ? `rejected: ${h.rejected.join("; ")}` : h.note || (h.commit ? `committed ${h.commit}` : "nothing to commit")) : `failed: ${h.timeout ? "time limit" : h.limited ? "usage limit" : h.note || `exit ${h.code}`}`;
-    console.log(`  ${new Date(h.at || h.started).toLocaleString("sv-SE").slice(0, 16)}  ${h.kind.padEnd(5)} ${h.agent || "?"}  ${what}${h.left?.length ? ` (left uncommitted, also edited by you: ${h.left.join(", ")})` : ""}`);
+    const cost = h.usage?.cost != null ? `  $${h.usage.cost.toFixed(2)}, ${h.usage.turns} turns` : "";
+    console.log(`  ${new Date(h.at || h.started).toLocaleString("sv-SE").slice(0, 16)}  ${h.kind.padEnd(5)} ${h.agent || "?"}  ${what}${h.left?.length ? ` (left uncommitted, also edited by you: ${h.left.join(", ")})` : ""}${cost}`);
   }
   if (!state.history?.length) console.log("  none yet");
 }

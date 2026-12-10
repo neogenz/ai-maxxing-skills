@@ -66,9 +66,9 @@ export function writeDreamNotes(brain, file, root = brain) {
   const since = lastDream(brain).at || Date.now() - FIRST_DAYS * 86_400_000;
   const signals = [];
   const parts = [];
-  const found = findTranscripts(brain, since)
-    .sort((a, b) => a.lastActive - b.lastActive)
-    .slice(-MAX_CONVERSATIONS);
+  const all = findTranscripts(brain, since).sort((a, b) => a.lastActive - b.lastActive);
+  const found = all.slice(-MAX_CONVERSATIONS);
+  const left = all.length - found.length;
   for (const t of found) {
     let lines;
     try {
@@ -119,7 +119,7 @@ ${twice.join("\n") || "(none)"}
 
 ## Conversations
 
-${text}
+${left ? `(${left} older conversation files left out: only the last ${MAX_CONVERSATIONS} are below.)\n\n` : ""}${text}
 `,
   );
   return parts.length;
