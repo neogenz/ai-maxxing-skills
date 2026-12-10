@@ -67,7 +67,7 @@ api() {
   [ $# -ge 3 ] && data=(--data-binary "$3")
   for try in 1 2 3; do
     out="$(curl -sS -X "$1" -H @"$HDR" -H 'Content-Type: application/json' \
-      -H 'User-Agent: DiscordBot (https://github.com/Melvynx/ai-maxxing-skills, 1)' "${data[@]}" \
+      -H 'User-Agent: DiscordBot (https://github.com/neogenz/ai-maxxing-skills, 1)' "${data[@]}" \
       -w '\n%{http_code}' "$API$2" 2>/dev/null)" || true
     CODE="${out##*$'\n'}"; BODY="${out%$'\n'*}"
     [ "$CODE" = 429 ] && [ "$try" -lt 3 ] || return 0

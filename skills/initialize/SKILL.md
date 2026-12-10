@@ -7,10 +7,10 @@ Give every agent on this computer the base skills, in every folder. Do it yourse
 
 If you got this skill from a link instead of a local folder, install nothing else from the repo: the one command below downloads what it needs.
 
-1. Check Node: if `npx --version` fails, run the `setup-node` skill first (from `https://raw.githubusercontent.com/Melvynx/ai-maxxing-skills/main/skills/setup-node/SKILL.md` when it is not installed).
+1. Check Node: if `npx --version` fails, run the `setup-node` skill first (from `https://raw.githubusercontent.com/neogenz/ai-maxxing-skills/main/skills/setup-node/SKILL.md` when it is not installed).
 2. Run the one command, in the background when your tool allows it (2 to 5 minutes):
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/Melvynx/ai-maxxing-skills/main/skills/initialize/scripts/initialize.sh -o /tmp/initialize.sh && bash /tmp/initialize.sh
+   curl -fsSL https://raw.githubusercontent.com/neogenz/ai-maxxing-skills/main/skills/initialize/scripts/initialize.sh -o /tmp/initialize.sh && bash /tmp/initialize.sh
    ```
    (Downloaded first, then run: a previous `/initialize` blocks piping a download straight into `bash`.)
    Everything comes from this kit, except `/use-style` and `/better` (from the public repo `Melvynx/ai-design-pro`, the design skills) and Bun (it runs the status bar), installed from its official site `bun.sh` when missing. It installs, for Claude Code and Codex:

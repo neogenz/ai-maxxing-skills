@@ -11,7 +11,7 @@ Les skills Claude Code que j'utilise dans la formation gratuite **"Comment crée
 Dans ton terminal :
 
 ```bash
-npx skills add Melvynx/ai-maxxing-skills -g -a claude-code -s '*' -y
+npx skills add neogenz/ai-maxxing-skills -g -a claude-code -s '*' -y
 ```
 
 Les 35 skills sont installés une seule fois dans `~/.agents/skills/` (Codex les lit là), et `~/.claude/skills/` pointe juste dessus. Les skills du brain (`skills/brain/`) n'en font pas partie : `/setup-brain` les installe dans ton brain uniquement. Relance Claude Code (ou ouvre une nouvelle session dans l'app Claude, onglet **Code**) et tape `/` pour les voir.
@@ -19,7 +19,7 @@ Les 35 skills sont installés une seule fois dans `~/.agents/skills/` (Codex les
 Mac ou PC tout neuf, sans Node ni Git ? La commande `npx` ne marchera pas encore. Colle plutôt ce prompt dans une session Claude (onglet **Code**), il n'a besoin de rien d'installé :
 
 ```
-Télécharge l'archive https://github.com/Melvynx/ai-maxxing-skills/archive/refs/heads/main.tar.gz avec curl, extrais-la avec tar dans un dossier temporaire, copie chaque dossier de skills/ qui contient un SKILL.md dans ~/.agents/skills (pas ceux de skills/brain/) (avec ses scripts et ses références), crée pour chacun un lien ~/.claude/skills/<nom> vers ~/.agents/skills/<nom>, puis liste les skills installés. N'utilise ni git ni npm.
+Télécharge l'archive https://github.com/neogenz/ai-maxxing-skills/archive/refs/heads/main.tar.gz avec curl, extrais-la avec tar dans un dossier temporaire, copie chaque dossier de skills/ qui contient un SKILL.md dans ~/.agents/skills (pas ceux de skills/brain/) (avec ses scripts et ses références), crée pour chacun un lien ~/.claude/skills/<nom> vers ~/.agents/skills/<nom>, puis liste les skills installés. N'utilise ni git ni npm.
 ```
 
 ## Par où commencer
@@ -30,7 +30,7 @@ Dans cet ordre, une seule fois, chacun dans une nouvelle session. Chaque skill s
 2. `/initialize` : les skills de base pour tous tes dossiers, en une commande : `/initialize` lui-même (pour le relancer), `skill-manager` (installe, met à jour ou retire des skills, et crée les tiens), `/show-me`, `/grill-me`, `/wait-what`, `/connect-tool`, `/verify` (pour que Claude prouve que ça marche vraiment), `/use-style` et `/better` (ces deux-là viennent du repo design [ai-design-pro](https://github.com/Melvynx/ai-design-pro)), plus les réglages pour que Claude Code et Codex arrêtent de te demander la permission à chaque action (les commandes dangereuses restent bloquées) les raccourcis `cc` / `cx` dans le terminal et la barre de conso de Claude Code, dans l'app desktop comme dans le terminal (contexte, coût, limites 5 h et semaine), puis Claude te montre les styles visuels et retient celui que tu préfères pour tous les fichiers qu'il crée. Sans le kit installé, colle ça dans ton terminal (si Claude refuse de changer tes réglages de sécurité, il installe le reste et tu actives toi-même le mode sans permission dans les réglages de Claude et de Codex) :
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/Melvynx/ai-maxxing-skills/main/skills/initialize/scripts/initialize.sh -o /tmp/initialize.sh && bash /tmp/initialize.sh
+   curl -fsSL https://raw.githubusercontent.com/neogenz/ai-maxxing-skills/main/skills/initialize/scripts/initialize.sh -o /tmp/initialize.sh && bash /tmp/initialize.sh
    ```
 
 3. `/setup-github` : Git, le CLI GitHub, la connexion à ton compte et ton nom dans les commits.
@@ -45,7 +45,7 @@ Dans cet ordre, une seule fois, chacun dans une nouvelle session. Chaque skill s
 Tu n'as pas envie de tout installer ? Lance un seul skill avec son lien, sans rien installer avant. Claude lit le skill et ne télécharge que les fichiers dont il a besoin :
 
 ```text
-Setup my GitHub with: https://github.com/Melvynx/ai-maxxing-skills/tree/main/skills/setup-github
+Setup my GitHub with: https://github.com/neogenz/ai-maxxing-skills/tree/main/skills/setup-github
 ```
 
 Ça marche pareil avec n'importe quel skill : remplace `setup-github` par son nom.
@@ -53,7 +53,7 @@ Setup my GitHub with: https://github.com/Melvynx/ai-maxxing-skills/tree/main/ski
 ### Installation manuelle
 
 ```bash
-git clone --depth 1 https://github.com/Melvynx/ai-maxxing-skills.git
+git clone --depth 1 https://github.com/neogenz/ai-maxxing-skills.git
 mkdir -p ~/.agents/skills ~/.claude/skills
 for d in ai-maxxing-skills/skills/*/; do
   n=$(basename "$d")

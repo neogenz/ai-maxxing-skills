@@ -5,7 +5,7 @@ description: Meta Ads (Facebook / Instagram) from the terminal with the user's o
 
 `<cli>` below is `python3 <this skill's folder>/scripts/facebook-ads.py` (usually `~/.agents/skills/facebook-ads/` or `~/.claude/skills/facebook-ads/`). Run `<cli> <command> < /dev/null` (`help` lists them). Talk to the user in their language, one short step at a time, no jargon.
 
-If you got this skill from a link instead of a local folder, install it first so the script exists: `mkdir -p ~/.agents/skills/facebook-ads/scripts && curl -fsSL https://raw.githubusercontent.com/Melvynx/ai-maxxing-skills/main/skills/facebook-ads/scripts/facebook-ads.py -o ~/.agents/skills/facebook-ads/scripts/facebook-ads.py`, then the same for `SKILL.md`, and link it for Claude Code (`mkdir -p ~/.claude/skills && ln -sfn ~/.agents/skills/facebook-ads ~/.claude/skills/facebook-ads` unless `~/.claude/skills` already links to `~/.agents/skills`).
+If you got this skill from a link instead of a local folder, install it first so the script exists: `mkdir -p ~/.agents/skills/facebook-ads/scripts && curl -fsSL https://raw.githubusercontent.com/neogenz/ai-maxxing-skills/main/skills/facebook-ads/scripts/facebook-ads.py -o ~/.agents/skills/facebook-ads/scripts/facebook-ads.py`, then the same for `SKILL.md`, and link it for Claude Code (`mkdir -p ~/.claude/skills && ln -sfn ~/.agents/skills/facebook-ads ~/.claude/skills/facebook-ads` unless `~/.claude/skills` already links to `~/.agents/skills`).
 
 ## Connect (once)
 
