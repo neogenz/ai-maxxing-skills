@@ -34,7 +34,7 @@ Dans cet ordre, une seule fois, chacun dans une nouvelle session. Chaque skill s
    ```
 
 3. `/setup-github` : Git, le CLI GitHub, la connexion à ton compte et ton nom dans les commits.
-4. Setup brain, avec le lien (il n'est pas dans l'installation globale) : `Crée mon brain avec ce skill : https://github.com/Melvynx/ai-maxxing-skills/tree/main/skills/brain/setup-brain`. Ton dossier de travail avec son `AGENTS.md`, et les skills qui le font vivre (`/create-project`, `/done`, `/cleanup`), installés dans le brain seulement.
+4. Setup brain, avec le lien (il n'est pas dans l'installation globale) : `Crée mon brain avec ce skill : https://github.com/neogenz/ai-maxxing-skills/tree/main/skills/brain/setup-brain`. Ton dossier de travail avec son `AGENTS.md`, et les skills qui le font vivre (`/create-project`, `/done`, `/cleanup`), installés dans le brain seulement.
 5. `/setup-dev-browser` : le Chrome dédié à Claude.
 6. `/setup-cloudflare`, `/setup-convex`, `/setup-lumail`, puis `/setup-stripe` si tu vends.
 7. `/connect-vps hostinger` : quand tu as acheté ton VPS, le raccourci `ssh hermes` pour y entrer.

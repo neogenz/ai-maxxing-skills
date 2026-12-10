@@ -57,7 +57,7 @@ The script of the done skill ([../done/scripts/auto-done.mjs](../done/scripts/au
 
 - You work in a copy of the brain (a separate git worktree at its last commit). `.tmp/dream-notes.md` holds what the user said since the last dream.
 - Do not commit or push: write the commit message `dream: <what changed>, <n> duplicates merged, <n> moved, <n> looked up, <n> asked` in `.tmp/dream.commit` and stop.
-- The script then checks your changes and puts them in the brain as one commit, or keeps them aside as a patch in `.tmp/auto-done/` when they break a rule above: a file deleted or renamed, a file outside `AGENTS.md`, `projects/` and `notes/`, a long file cut by more than half, an `About.md` without its `status:`, an `AGENTS.md` over 200 lines. A run that fails or passes 45 minutes is thrown away whole.
+- The script then checks your changes and puts them in the brain as one commit, or keeps them aside as a patch in `.tmp/auto-done/` when they break a rule above: a file deleted or renamed, a file outside `AGENTS.md`, `projects/` and `notes/`, a file of 20 lines or more cut by more than 60%, an `About.md` without its `status:`, an `AGENTS.md` over 200 lines. A run that fails or passes 45 minutes is thrown away whole.
 - Ask nothing and wait for nothing. Whatever would need the user becomes a line in `notes/todos/`.
 - Make only changes you are sure of. When in doubt, leave the file as it is.
 - End with one line saying what changed; nobody reads more.
