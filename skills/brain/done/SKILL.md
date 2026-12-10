@@ -26,7 +26,7 @@ The script [scripts/auto-done.mjs](scripts/auto-done.mjs) runs this skill on its
 - Ask nothing and wait for nothing. Steps 2 and 7 never ask: an obvious new project is created, a doubtful one becomes a line in `notes/ideas/`. A skill to create or fix, or a rule for every folder, becomes a line in `notes/todos/` ("Proposal: a skill for X") instead of being done.
 - Write only inside the brain: skip step 8 for other folders.
 - When nothing in the conversation is worth keeping (a quick question, a test), change nothing.
-- Do not commit, push or delete anything: write the commit message `done (auto): <project>: <what changed>` in the file the prompt names and stop. The script commits only the files you changed (the user's own unsaved edits stay out), pushes, and deletes the conversation file. End with one line saying what was saved; nobody reads more.
+- Do not commit, push or delete anything: write the commit message `done (auto): <project>: <what changed>` in the file the prompt names and stop. The script commits the files changed during your run, pushes, and deletes the conversation file. End with one line saying what was saved; nobody reads more.
 
 The script kills a run after 20 minutes and retries a failed one twice, with the other agent when the first hit its usage limit. `node .agents/skills/done/scripts/auto-done.mjs status` shows what it did and what it is doing.
 

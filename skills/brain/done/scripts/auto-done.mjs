@@ -8,8 +8,8 @@
 // MIN_PROMPTS user messages since its last save and no /done after them, writes its
 // text to .tmp/auto-done/<id>.md and starts a background agent (`claude -p` or
 // `codex exec`) that runs the done skill in "automatic mode". The agent never commits:
-// the script commits only the files the agent changed, so the user's own unsaved edits
-// stay out of the save.
+// the script commits the files changed during the run. Before each dream it also commits
+// the files nobody touched for LEFTOVER_MINUTES, so the brain never keeps old unsaved edits.
 // When nothing is left to save, it may start a dream instead (see dream.mjs): the dream
 // skill tidies the whole brain in a separate copy, at most once every DREAM_EVERY_HOURS
 // and after DREAM_MIN_SAVES saves or conversations. The script checks the result and
@@ -43,6 +43,7 @@ const DREAM_EVERY_HOURS = 24;
 const DREAM_MIN_SAVES = 5; // `done` commits, or brain conversations, since the last dream
 const KEEP_DAYS = 7; // old logs and rejected dreams are deleted after this
 const HISTORY = 20; // last results kept for `status`
+const LEFTOVER_MINUTES = 60; // a changed file this quiet belongs to no running conversation
 
 const now = Date.now();
 const SCRIPT = fileURLToPath(import.meta.url);
@@ -316,6 +317,7 @@ function run(jobPath) {
   let before = null;
   try {
     if (kind === "dream") {
+      commitLeftovers(brain);
       copy = openCopy(brain, id);
       cwd = copy.wt;
       writeDreamNotes(brain, path.join(cwd, ".tmp", "dream-notes.md"), cwd);
@@ -389,20 +391,18 @@ function run(jobPath) {
   return "wait"; // keep this process alive until the agent is done
 }
 
-// A save: commit only the files this run changed. A file the user had changed too stays
-// as it is, uncommitted, with both edits in it: nothing is lost, nothing of theirs is committed.
+// A save: commit the files this run changed. A file that was already changed before the run
+// is committed too, with both edits in it: left out, it stayed uncommitted for good, since every
+// later save found it changed already, and it blocked every dream that touched it.
 function endSave(brain, dir, id, own, before, worked, result) {
   const after = dirtyFiles(brain);
   const mine = [];
-  const shared = [];
   for (const [file, hash] of after) {
     if (file.startsWith(".tmp/")) continue;
-    if (own.includes(file) || !before.has(file)) mine.push(file);
-    else if (before.get(file) !== hash) shared.push(file);
+    if (own.includes(file) || before.get(file) !== hash) mine.push(file);
   }
   for (const file of before.keys()) if (!after.has(file) && own.includes(file)) mine.push(file);
   result.files = mine;
-  if (shared.length) result.left = shared;
   if (!worked) return; // a failed run commits nothing: the retry owns its edits
 
   result.ok = true;
@@ -439,6 +439,23 @@ function endDream(brain, dir, id, copy, worked, result) {
     result.commit = git(brain, ["rev-parse", "--short", "HEAD"]);
     push(brain);
   }
+}
+
+// Before a dream: commit the brain files nobody touched for LEFTOVER_MINUTES. A conversation
+// that edits through a shell, or outside the brain, leaves files no save knows; uncommitted,
+// they made the dream refuse every change to them (four dreams lost from 2026-12-03 to 12-06).
+function commitLeftovers(brain) {
+  const quiet = (file) => {
+    try {
+      return now - fs.statSync(path.join(brain, file)).mtimeMs > LEFTOVER_MINUTES * 60_000;
+    } catch {
+      return true; // deleted
+    }
+  };
+  const files = [...dirtyFiles(brain).keys()].filter((f) => !f.startsWith(".tmp/") && quiet(f));
+  if (!files.length) return;
+  git(brain, ["--literal-pathspecs", "add", "-A", "--", ...files]);
+  git(brain, ["--literal-pathspecs", "commit", "-q", "-m", "done (auto): edits left uncommitted by earlier conversations", "--", ...files]);
 }
 
 // Every changed or new file of the checkout, with a hash of its content.
@@ -493,7 +510,7 @@ function status(brain, dir, state) {
   for (const h of (state.history || []).slice(-8).reverse()) {
     const what = h.ok ? (h.rejected ? `rejected: ${h.rejected.join("; ")}` : h.note || (h.commit ? `committed ${h.commit}` : "nothing to commit")) : `failed: ${h.timeout ? "time limit" : h.limited ? "usage limit" : h.note || `exit ${h.code}`}`;
     const cost = h.usage?.cost != null ? `  $${h.usage.cost.toFixed(2)}, ${h.usage.turns} turns` : "";
-    console.log(`  ${new Date(h.at || h.started).toLocaleString("sv-SE").slice(0, 16)}  ${h.kind.padEnd(5)} ${h.agent || "?"}  ${what}${h.left?.length ? ` (left uncommitted, also edited by you: ${h.left.join(", ")})` : ""}${cost}`);
+    console.log(`  ${new Date(h.at || h.started).toLocaleString("sv-SE").slice(0, 16)}  ${h.kind.padEnd(5)} ${h.agent || "?"}  ${what}${cost}`);
   }
   if (!state.history?.length) console.log("  none yet");
 }
