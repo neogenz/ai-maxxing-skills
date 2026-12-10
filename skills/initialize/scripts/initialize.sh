@@ -33,7 +33,7 @@ step() {
 # 1. The base skills, from the kit, then the two design skills from the AI Design PRO repo
 args=()
 for s in $KIT_SKILLS; do args+=(-s "$s"); done
-step "skills" npx -y skills add Melvynx/ai-maxxing-skills -g -a claude-code -a codex "${args[@]}" -y
+step "skills" npx -y skills add neogenz/ai-maxxing-skills -g -a claude-code -a codex "${args[@]}" -y
 args=()
 for s in $DESIGN_SKILLS; do args+=(-s "$s"); done
 step "design skills" npx -y skills add Melvynx/ai-design-pro -g -a claude-code -a codex "${args[@]}" -y
@@ -97,7 +97,7 @@ kit="${KIT_SRC:-}"
 if [ -z "$kit" ]; then
   kit="$(mktemp -d)"
   trap 'rm -rf "$kit"' EXIT
-  curl -fsSL https://codeload.github.com/Melvynx/ai-maxxing-skills/tar.gz/main \
+  curl -fsSL https://codeload.github.com/neogenz/ai-maxxing-skills/tar.gz/main \
     | tar -xz -C "$kit" --strip-components=3 ai-maxxing-skills-main/skills/initialize
 fi
 

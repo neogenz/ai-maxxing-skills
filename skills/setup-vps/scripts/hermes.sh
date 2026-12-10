@@ -64,7 +64,7 @@ install_skill() {
 }
 # Clones or updates the ai-maxxing package.
 pull_pkg() {
-  if [ -d "$PKG/.git" ]; then git -C "$PKG" pull -q --ff-only; else mkdir -p "$(dirname "$PKG")" && git clone -q --depth 1 https://github.com/Melvynx/ai-maxxing-skills "$PKG"; fi
+  if [ -d "$PKG/.git" ]; then git -C "$PKG" pull -q --ff-only; else mkdir -p "$(dirname "$PKG")" && git clone -q --depth 1 https://github.com/neogenz/ai-maxxing-skills "$PKG"; fi
 }
 # The package folder of a skill: a skill of the package, one of the server's tool skills, or the Hermes skill
 # that comes with a setup skill (the dashboard one).
